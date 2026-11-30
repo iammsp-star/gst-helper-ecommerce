@@ -1,0 +1,2 @@
+Transaction Type,Invoice Number,Invoice Date,Order Date,Seller Gstin,Ship To State,Bill From State,Tax Exclusive Gross,Igst Rate,Cgst Rate,Sgst Rate,Igst Tax,Cgst Tax,Sgst Tax,Compensatory Cess Tax,Hsn/sac,Quantity
+Shipment,INV-MTR-1,10-06-2026,09-06-2026,27AAAAA0000A1Z5,09-Uttar Pradesh,09-Uttar Pradesh,1000,0.18,0,0,180,0,0,0,6109,2

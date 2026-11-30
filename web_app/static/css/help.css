@@ -1,0 +1,7 @@
+/* help.css — minor tweaks for help.html */
+
+.data td code {
+  background: #1c2540; padding: 1px 6px; border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85rem;
+  color: #38bdf8;
+}

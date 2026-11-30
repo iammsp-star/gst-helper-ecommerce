@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Guided tour &mdash; GST Helper{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tour.css') }}">
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Guided tour</h1>
+  <p>Four steps to your first GST filing.</p>
+</section>
+
+<section class="panel">
+  <div class="tour">
+    <div class="tour-steps">
+      <div class="step step-current" data-step="1">
+        <span class="step-num">1</span>
+        <h3>Gather your reports</h3>
+        <p>Collect the month's files: Amazon Ready-to-File Excel + MTR CSV, Flipkart
+        "GSTR return report.xlsx" + "Sales Report.xlsx", Meesho supplier GST zip.
+        Put them in one folder or keep them as separate files.</p>
+      </div>
+      <div class="step" data-step="2">
+        <span class="step-num">2</span>
+        <h3>Point or upload</h3>
+        <p>On the home page, paste the folder path or upload the files. Zips open
+        automatically. Add the return period (MMYYYY) or leave it blank to
+        auto-detect.</p>
+      </div>
+      <div class="step" data-step="3">
+        <span class="step-num">3</span>
+        <h3>Review the dashboard</h3>
+        <p>Check platform status tiles, errors and warnings. Fix errors before
+        filing &mdash; nothing is dropped silently.</p>
+      </div>
+      <div class="step" data-step="4">
+        <span class="step-num">4</span>
+        <h3>Download and file</h3>
+        <p>Download the GSTR-1 JSON, GSTR-3B JSON and B2CS CSV. Upload the JSONs
+        to the GST portal offline tool or the portal directly.</p>
+      </div>
+    </div>
+    <div class="tour-preview">
+      <h3>What you will see</h3>
+      <div class="preview-tile">
+        <div class="badge badge-ok">OK &mdash; Amazon</div>
+        <div class="muted small">B2CS: 2 groups &middot; B2CL: 1 invoice &middot; HSN: 1 row</div>
+      </div>
+      <div class="preview-tile">
+        <div class="badge badge-warning">Partial &mdash; Flipkart</div>
+        <div class="muted small">Sales Report missing &mdash; credit-note series missing</div>
+      </div>
+      <div class="preview-tile">
+        <div class="badge badge-error">Errors &mdash; Meesho</div>
+        <div class="muted small">Returns file without sales file</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tour.js') }}"></script>
+{% endblock %}

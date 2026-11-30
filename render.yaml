@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: gst-helper-for-ecommerce
+    env: python
+    region: oregon
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "waitress-serve --host 0.0.0.0 --port $PORT web_app:APP"
+    envVars:
+      - key: GST_HELPER_SECRET_KEY
+        generateValue: true

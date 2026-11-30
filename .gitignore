@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+.venv/
+venv/
+
+# GST Helper: never commit real business data
+.jobs/
+reports/
+**/reports/
+*.zip
+!samples/*.zip
+gstr1_*.json
+gstr3b_*.json
+*errorReport*.json
+*_error_report*.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp

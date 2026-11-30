@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}File &amp; period &mdash; GST Helper{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>GST Helper for E-Commerce</h1>
+  <p>Turn Amazon, Flipkart and Meesho seller tax reports (plus GST-portal GSTR-2B JSON)
+  into GST-portal-ready GSTR-1 and GSTR-3B JSON files. No database, no installation
+  beyond Python &mdash; run it locally or on Render.</p>
+</section>
+
+<section class="panel">
+  <h2>1. Select your files</h2>
+  <p class="hint">Choose <b>either</b> a folder on this computer <b>or</b> upload files.
+  Zips are opened automatically (up to 3 levels deep).</p>
+
+  <form method="post" enctype="multipart/form-data" class="upload-form">
+    <div class="field-row">
+      <div class="field">
+        <label>Folder path (local machine)</label>
+        <input type="text" name="folder" placeholder="D:\Reports\JUNE-2026">
+        <p class="note">The server reads this folder directly; nothing is uploaded.</p>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Or upload report files (Excel, CSV, JSON, zip)</label>
+        <input type="file" name="files" multiple accept=".xlsx,.xls,.csv,.json,.zip">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>GSTR-2B JSON from the GST portal (optional)</label>
+        <input type="file" name="gstr2b" accept=".json">
+        <p class="note">Used only for GSTR-3B ITC figures.</p>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Return period (MMYYYY, optional)</label>
+        <input type="text" name="period" placeholder="062026">
+        <p class="note">Leave blank to auto-detect from the files.</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Process &rarr;</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>2. What happens next</h2>
+  <ul class="steps">
+    <li>Files are <b>fingerprinted by content</b> &mdash; file names never decide the platform.</li>
+    <li>The return period is fixed; files for other months are <b>excluded with a warning</b> so old data never poisons your filing.</li>
+    <li>Each platform gets a status tile: OK / partial / error / missing.</li>
+    <li>You get a GSTR-1 JSON, a GSTR-3B JSON and a B2CS CSV for the offline tool, plus a plain-language results dashboard.</li>
+  </ul>
+</section>
+
+<section class="panel callout">
+  <h3>Sample files</h3>
+  <p>Try the <code>samples/</code> folder: synthetic Amazon RTF + MTR, Flipkart GSTR +
+  Sales Report, Meesho zip, GSTR-2B JSON and a portal error report. All files in
+  <code>samples/</code> are synthetic &mdash; no real business data.</p>
+</section>
+{% endblock %}

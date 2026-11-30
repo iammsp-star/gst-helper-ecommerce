@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}GST Helper for E-Commerce{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="{{ url_for('index') }}" class="brand">GST<span>Helper</span></a>
+    <nav class="topnav">
+      <a href="{{ url_for('index') }}">File &amp; period</a>
+      <a href="{{ url_for('help_page') }}">Help</a>
+      <a href="{{ url_for('tour') }}">Tour</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="bottom-footer">
+  GST Helper for E-Commerce &mdash; produces GST-portal-ready GSTR-1 / GSTR-3B JSON.
+  Never upload real business data to a public demo.
+</footer>
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

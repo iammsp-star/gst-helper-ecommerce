@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Help &mdash; GST Helper{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/help.css') }}">
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Help</h1>
+  <p>Plain-English guide to GST Helper for E-Commerce.</p>
+</section>
+
+<section class="panel">
+  <h2>What this tool does</h2>
+  <p>It reads Indian marketplace seller tax reports (Amazon, Flipkart, Meesho) and the
+  GST portal's GSTR-2B JSON, then builds GST-portal-ready <b>GSTR-1</b> and
+  <b>GSTR-3B</b> JSON files. You upload or point to a folder; the tool figures out
+  what each file is by its <b>content</b>, not its name.</p>
+</section>
+
+<section class="panel">
+  <h2>Supported files</h2>
+  <table class="data">
+    <thead><tr><th>Platform</th><th>Preferred file</th><th>Also used</th></thead>
+    <tbody>
+      <tr><td>Amazon</td><td>GSTR Ready-to-File Excel (B2C Small / B2C Large / HSN Summary)</td><td>MTR B2C CSV (invoice numbers)</td></tr>
+      <tr><td>Flipkart</td><td>"GSTR return report.xlsx"</td><td>"Sales Report.xlsx" (credit notes)</td></tr>
+      <tr><td>Meesho</td><td>Supplier GST report zip: <code>tcs_sales.xlsx</code> + <code>tcs_sales_return.xlsx</code></td><td>Supplier tax invoice zip (Table 13 reference)</td></tr>
+      <tr><td>GST portal</td><td>GSTR-2B JSON (download &rarr; GENERATE JSON FILE TO DOWNLOAD)</td><td>Earlier error-report JSON</td></tr>
+    </tbody>
+  </table>
+  <p class="note">PDFs, images and text inside zips are counted once and ignored. Files over 200 MB are listed as ignored, never silently skipped.</p>
+</section>
+
+<section class="panel">
+  <h2>Return period</h2>
+  <p>Type <b>MMYYYY</b> (e.g. <code>062026</code> for June 2026), or leave blank for
+  auto-detection. Any report whose period differs from the filing period is
+  <b>excluded with a warning</b> &mdash; an old April file in a June folder can never
+  poison your June filing.</p>
+</section>
+
+<section class="panel">
+  <h2>Outputs</h2>
+  <ul>
+    <li><b>GSTR-1 JSON</b> &mdash; Table 7 (B2CS), Table 5 (B2CL), Table 12 (HSN), Table 13 (document series).</li>
+    <li><b>GSTR-3B JSON</b> &mdash; offline-utility format with ITC from your GSTR-2B.</li>
+    <li><b>B2CS CSV</b> &mdash; for the GST offline tool (CRLF, Type "E").</li>
+  </ul>
+  <p class="note">JSON is compact (UTF-8, whole numbers written as ints, e.g. <code>5</code> not <code>5.0</code>).</p>
+</section>
+
+<section class="panel">
+  <h2>Errors you might see</h2>
+  <ul>
+    <li><b>GSTIN differs across platforms</b> &mdash; the seller GSTIN must be identical on every report.</li>
+    <li><b>Meesho returns without sales</b> &mdash; returns cannot be netted against nothing.</li>
+    <li><b>layout may have changed &mdash; do NOT file</b> &mdash; a report sheet did not match the expected layout; check the file before filing.</li>
+    <li><b>Invalid POS selected (RET191240)</b> &mdash; retired state code 25 (Daman &amp; Diu) is now 26; the tool maps it automatically.</li>
+  </ul>
+</section>
+
+<section class="panel callout">
+  <h3>Data safety</h3>
+  <p>Jobs are kept in the local <code>.jobs/</code> folder only. Nothing is sent to
+  any external service. Never commit real business data &mdash; <code>.gitignore</code>
+  blocks <code>.jobs/</code>, real report folders, zips and generated JSON files.</p>
+</section>
+{% endblock %}

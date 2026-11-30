@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Results &mdash; GST Helper{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Results &mdash; {{ job.period[:2] }}/{{ job.period[2:] }}</h1>
+  <p class="sub">
+    Period: <b>{{ job.period[:2] }}/{{ job.period[2:] }}</b>
+    &nbsp;|&nbsp; source:
+    <b>{{ "typed by you" if job.period_source == "user" else "auto-detected from files" }}</b>
+    &nbsp;|&nbsp; seller GSTIN:
+    <b>{{ job.seller_gstin or "&mdash;" }}</b>
+    {% if job.seller_gstin and not job.gstin_consistent %}
+      <span class="badge badge-error">GSTIN differs across platforms</span>
+    {% endif %}
+    <a href="{{ url_for('index') }}" class="btn btn-outline">New filing</a>
+  </p>
+</section>
+
+{% if job.errors %}
+<section class="alert alert-error"><b>Errors &mdash; fix before filing:</b>
+  <ul>{% for e in job.errors %}<li>{{ e }}</li>{% endfor %}</ul></section>
+{% endif %}
+
+{% if job.warnings %}
+<section class="alert alert-warning"><b>Warnings:</b>
+  <ul>{% for w in job.warnings %}<li>{{ w }}</li>{% endfor %}</ul></section>
+{% endif %}
+
+{% if job.infos %}
+<section class="alert alert-info"><b>Info:</b>
+  <ul>{% for i in job.infos %}<li>{{ i }}</li>{% endfor %}</ul></section>
+{% endif %}
+
+{% if job.dup_warning %}
+<section class="alert alert-info">{{ job.dup_warning }}</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Platform status</h2>
+  <div class="tile-grid">
+    {% for platform in ["amazon", "flipkart", "meesho"] %}
+      {% set st = job.platforms.get(platform) %}
+      <div class="tile tile-{{ st.status if st else 'missing' }}">
+        <div class="tile-head">
+          <span class="tile-name">{{ platform|capitalize }}</span>
+          <span class="badge badge-{{ st.status if st else 'missing' }}">
+            {{ st.status|upper if st else 'MISSING' }}</span>
+        </div>
+        <div class="tile-body">
+          {% if st %}
+            <p class="tile-detail">{{ st.detail or "Report processed." }}</p>
+            <table class="tile-table">
+              <tr><td>Files</td><td>{{ st.files|length }}</td></tr>
+              <tr><td>B2CS groups</td><td>{{ st.b2cs }}</td></tr>
+              <tr><td>B2CL invoices</td><td>{{ st.b2cl }}</td></tr>
+              <tr><td>HSN rows</td><td>{{ st.hsn }}</td></tr>
+              <tr><td>Documents (Table 13)</td><td>{{ st.docs }}</td></tr>
+              <tr><td>Seller GSTIN</td><td>{{ st.gstin or "&mdash;" }}</td></tr>
+            </table>
+            {% if st.messages or st.errors %}
+              <div class="tile-notes">
+                {% for m in st.messages %}<div class="note">{{ m }}</div>{% endfor %}
+                {% for m in st.errors %}<div class="note note-error">{{ m }}</div>{% endfor %}
+              </div>
+            {% endif %}
+          {% else %}
+            <p class="tile-detail">No report found for this platform.</p>
+            <p class="tile-missing">
+              {% if platform == "amazon" %}Download from Amazon: GST Reports &rarr; GST Ready-to-File (.xlsx) and MTR B2C (.csv).
+              {% elif platform == "flipkart" %}Download from Flipkart: "GSTR return report.xlsx" and "Sales Report.xlsx".
+              {% else %}Download from Meesho: supplier GST report zip containing tcs_sales.xlsx / tcs_sales_return.xlsx.
+              {% endif %}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Files seen</h2>
+  <table class="data">
+    <thead><tr><th>File</th><th>Kind</th><th>Platform</th><th>Period</th><th>Used?</th><th>Notes</th></tr></thead>
+    <tbody>
+    {% for f in job.files %}
+    <tr>
+      <td>{{ f.source }}</td>
+      <td><span class="kind">{{ f.kind }}</span></td>
+      <td>{{ f.platform }}</td>
+      <td>{{ f.period_hint or "&mdash;" }}</td>
+      <td>{{ "Yes" if f.kept else "No &mdash; excluded" }}</td>
+      <td>{% for m in f.messages %}<div>{{ m }}</div>{% endfor %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if job.ignored %}
+  <h3>Ignored (not report files)</h3>
+  <ul>{% for f in job.ignored %}<li>{{ f.source }} &mdash; {% for m in f.messages %}{{ m }}{% endfor %}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if job.unknown %}
+  <h3>Unrecognised</h3>
+  <ul>{% for f in job.unknown %}<li>{{ f.source }} &mdash; {% for m in f.messages %}{{ m }}{% endfor %}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>B2CS &mdash; Table 7 (supplies to unregistered / B2C small)</h2>
+  {% if job.b2cs %}
+  <table class="data">
+    <thead><tr><th>Type</th><th>POS</th><th>Rate %</th><th>Taxable</th><th>IGST</th><th>CGST</th><th>SGST</th><th>Cess</th></tr></thead>
+    <tbody>
+    {% for r in job.b2cs %}
+    <tr>
+      <td>{{ r.sply_ty }}</td><td>{{ r.pos }}</td><td>{{ r.rt }}</td>
+      <td>{{ r.txval }}</td><td>{{ r.iamt }}</td><td>{{ r.camt }}</td><td>{{ r.samt }}</td><td>{{ r.csamt }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No B2CS rows.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>B2CL &mdash; Table 5 (B2C large, invoices)</h2>
+  {% if job.b2cl %}
+  {% for pos, invs in job.b2cl.items() %}
+  <h3>POS {{ pos }}</h3>
+  <table class="data">
+    <thead><tr><th>Invoice</th><th>Date</th><th>Value</th><th>Rate %</th><th>Taxable</th><th>IGST</th><th>ECO GSTIN</th></tr></thead>
+    <tbody>
+    {% for inv in invs %}
+    <tr>
+      <td>{{ inv.inum }}</td><td>{{ inv.idt }}</td><td>{{ inv.val }}</td>
+      <td>{{ inv.rate }}</td><td>{{ inv.txval }}</td><td>{{ inv.iamt }}</td><td>{{ inv.etin or "&mdash;" }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+  {% else %}
+  <p class="muted">No B2CL invoices.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>HSN summary &mdash; Table 12</h2>
+  {% if job.hsn %}
+  <table class="data">
+    <thead><tr><th>#</th><th>HSN</th><th>UQC</th><th>Qty</th><th>Taxable</th><th>IGST</th><th>CGST</th><th>SGST</th><th>Cess</th><th>Rate %</th></tr></thead>
+    <tbody>
+    {% for h in job.hsn %}
+    <tr>
+      <td>{{ loop.index }}</td><td>{{ h.hsn }}</td><td>{{ h.uqc }}</td><td>{{ h.qty }}</td>
+      <td>{{ h.txval }}</td><td>{{ h.iamt }}</td><td>{{ h.camt }}</td><td>{{ h.samt }}</td><td>{{ h.csamt }}</td><td>{{ h.rt }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No HSN rows.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Document series &mdash; Table 13</h2>
+  {% if job.series %}
+  <table class="data">
+    <thead><tr><th>Doc type</th><th>From</th><th>To</th><th>Total issued</th><th>Cancelled</th><th>Net issued</th><th>Platform</th></tr></thead>
+    <tbody>
+    {% for s in job.series %}
+    <tr>
+      <td>{{ "Invoice" if s.doc_num == 1 else ("Debit note" if s.doc_num == 4 else "Credit note") }}</td>
+      <td>{{ s.from }}</td><td>{{ s.to }}</td><td>{{ s.totnum }}</td>
+      <td>{{ s.cancel }}</td><td>{{ s.net_issue }}</td><td>{{ s.platform }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No document series.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Portal pre-upload checks</h2>
+  {% if job.portal_checks %}
+  <ul class="checks">{% for c in job.portal_checks %}<li class="check-{{ 'fail' if 'missing' in c.lower() or 'invalid' in c.lower() else 'ok' }}">{{ c }}</li>{% endfor %}</ul>
+  {% else %}
+  <p class="ok-text">No structural issues found.</p>
+  {% endif %}
+</section>
+
+<section class="panel downloads">
+  <h2>Download</h2>
+  <div class="btn-group">
+    {% if job.gstr1_payload %}
+      <a href="{{ url_for('download', job_id=job_id, name='gstr1.json') }}" class="btn btn-primary">GSTR-1 JSON</a>
+    {% endif %}
+    {% if job.gstr3b %}
+      <a href="{{ url_for('download', job_id=job_id, name='gstr3b.json') }}" class="btn btn-primary">GSTR-3B JSON</a>
+    {% endif %}
+    <a href="{{ url_for('download', job_id=job_id, name='b2cs.csv') }}" class="btn">B2CS CSV (offline tool)</a>
+    <a href="{{ url_for('download', job_id=job_id, name='result.json') }}" class="btn btn-outline">Full result JSON</a>
+  </div>
+  <p class="note">JSON files are compact (UTF-8, whole numbers as ints) and match the GST portal schema used by this tool.</p>
+</section>
+{% endblock %}

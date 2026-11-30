@@ -1,0 +1,32 @@
+{
+  "rtnprd": "062026",
+  "gstin": "27AAAAA0000A1Z5",
+  "itcsumm": {
+    "igst": 500,
+    "cgst": 300,
+    "sgst": 300,
+    "cess": 0
+  },
+  "docdata": [
+    {
+      "doc_type": "B2B",
+      "doc_num": "D1",
+      "gstin": "29AAACF1435D1Z5",
+      "itc_eligibility": "ELIGIBLE",
+      "igst": 200,
+      "cgst": 100,
+      "sgst": 100,
+      "cess": 0
+    },
+    {
+      "doc_type": "B2B",
+      "doc_num": "D2",
+      "gstin": "29BBBBB0000B1Z5",
+      "itc_eligibility": "INELIGIBLE",
+      "igst": 100,
+      "cgst": 50,
+      "sgst": 50,
+      "cess": 0
+    }
+  ]
+}
