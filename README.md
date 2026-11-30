@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # GST Helper for E-Commerce
 
 Web app that turns Indian marketplace seller tax reports (Amazon, Flipkart,
@@ -68,3 +69,6 @@ See DEPLOY_GUIDE.md for the full step-by-step.
   `gstr1_*.json`, `gstr3b_*.json`, `*errorReport*.json` are gitignored.
 
 Details: docs/PROJECT-CONTEXT.md.
+=======
+# GST-helper
+>>>>>>> 6f8f47af210dc7d39b9af4fa5c00b584517f2a23
